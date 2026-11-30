@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TalentLink — Jobs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/logo.png?v=4">
+  <link rel="stylesheet" href="/static/style.css?v=15">
+</head>
+<body>
+
+  <!-- Header (same as the main page) -->
+  <header class="site-header">
+    <a href="/" class="logo" dir="ltr"><img src="/static/logo.png?v=4" alt="" class="logo-mark"><span>Talent<span class="logo-link">Link</span></span></a>
+    <nav class="nav">
+      <a href="/#how" data-i18n="nav_coaching">التوجيه المهني</a>
+      <a href="/#assistant" data-i18n="nav_assistant">اسأل المساعد</a>
+      <a href="/company" data-i18n="nav_company">لوحة الشركات</a>
+      <a href="/jobs" class="active" data-i18n="nav_jobs">إعلانات الوظائف</a>
+    </nav>
+    <button id="role-switch" class="lang-toggle role-switch" type="button" hidden></button>
+    <button id="lang-toggle" class="lang-toggle" type="button">English</button>
+  </header>
+
+  <main>
+    <section class="hero hero-small">
+      <h1 data-i18n="jobs_title">إعلانات التوظيف</h1>
+      <p data-i18n="jobs_text">تصفّح الوظائف المتاحة وقدّم سيرتك الذاتية.</p>
+    </section>
+
+    <!-- Open jobs: applicants browse and apply -->
+    <section class="section">
+      <p id="jobs-status" class="status" role="status"></p>
+      <div id="jobs-list" class="job-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer_text">TalentLink — مشروع تحليل فجوات المهارات</p>
+  </footer>
+
+  <script src="/static/jobs.js?v=12"></script>
+</body>
+</html>
