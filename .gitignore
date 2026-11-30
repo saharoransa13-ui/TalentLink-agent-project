@@ -31,3 +31,6 @@ data/unknown_courses.json
 data/accounts.db
 # Agent run log (no personal data)
 data/logs/
+# Word documents (kept on your computer only)
+*.docx
+~$*

@@ -168,7 +168,7 @@ Downloads are cached for 3 months.
 python -m pytest -q
 ```
 
-143 tests pass (one is skipped because it needs a live connection). Agent tests use a
+131 tests pass (one is skipped because it needs a live connection). Agent tests use a
 scripted fake model, so they never call Groq. Coverage test of the
 knowledge base (slower, loads the embedding model):
 
@@ -196,7 +196,6 @@ web/                      index.html, jobs.html, company.html, app.js, jobs.js, 
 data/roles.json           the 14 job roles
 tests/                    pytest suite
 update_roles.bat          refresh the job roles
-TalentLink_Project_Proposal.docx, TalentLink_Project_Proposal_AR.docx   project proposal (English / Arabic)
 ```
 
 ## Known limitations and next steps
