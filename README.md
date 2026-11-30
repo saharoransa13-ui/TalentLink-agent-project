@@ -41,7 +41,7 @@ FastAPI backend.
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt -r requirements-rag.txt
+pip install -r requirements.txt
 Copy-Item .env.example .env      # then put your keys in .env
 python -m uvicorn backend.main:app --reload
 ```
