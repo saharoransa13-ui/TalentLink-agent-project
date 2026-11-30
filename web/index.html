@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CV Gap</title>
+  <title>TalentLink</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" type="image/png" href="/static/logo.png?v=4">
+  <link rel="stylesheet" href="/static/style.css?v=15">
 </head>
 <body>
 
   <!-- Header -->
   <header class="site-header">
-    <a href="#" class="logo">🧭 CV Gap</a>
+    <a href="/" class="logo" dir="ltr"><img src="/static/logo.png?v=4" alt="" class="logo-mark"><span>Talent<span class="logo-link">Link</span></span></a>
     <nav class="nav">
-      <a href="#how" data-i18n="nav_how">كيف يعمل</a>
-      <a href="#analyze" data-i18n="nav_analyze">حلّل سيرتك</a>
-      <a href="#assistant" data-i18n="nav_assistant">المساعد</a>
+      <a href="#how" data-i18n="nav_coaching">التوجيه المهني</a>
+      <a href="#assistant" data-i18n="nav_assistant">اسأل المساعد</a>
+      <a href="/company" data-i18n="nav_company">لوحة الشركات</a>
+      <a href="/jobs" data-i18n="nav_jobs">إعلانات الوظائف</a>
     </nav>
+    <button id="role-switch" class="lang-toggle role-switch" type="button" hidden></button>
     <button id="lang-toggle" class="lang-toggle" type="button">English</button>
   </header>
 
@@ -35,24 +38,19 @@
       <h2 data-i18n="how_title">كيف يعمل؟</h2>
       <div class="steps">
         <div class="step">
-          <div class="step-icon">📄</div>
+          <div class="step-num">1</div>
           <h3 data-i18n="step1_title">ارفع سيرتك الذاتية</h3>
           <p data-i18n="step1_text">PDF أو Word أو TXT</p>
         </div>
         <div class="step">
-          <div class="step-icon">🎯</div>
+          <div class="step-num">2</div>
           <h3 data-i18n="step2_title">اختر الوظيفة</h3>
           <p data-i18n="step2_text">الوظيفة التي تطمح إليها</p>
         </div>
         <div class="step">
-          <div class="step-icon">🗺️</div>
+          <div class="step-num">3</div>
           <h3 data-i18n="step3_title">احصل على خطتك</h3>
           <p data-i18n="step3_text">المهارات الناقصة وكيفية تعلّمها</p>
-        </div>
-        <div class="step">
-          <div class="step-icon">🤖</div>
-          <h3 data-i18n="step4_title">استخدم المساعد الذكي</h3>
-          <p data-i18n="step4_text">اسأل عن الدورات والشهادات المناسبة لك</p>
         </div>
       </div>
     </section>
@@ -104,12 +102,43 @@
 
   </main>
 
+  <!-- First visit: trainee or company? (remembered in this browser) -->
+  <div id="role-chooser" class="chooser" hidden role="dialog" aria-modal="true" aria-labelledby="chooser-title">
+    <div class="chooser-box">
+      <img src="/static/logo.png?v=4" alt="">
+      <h2 id="chooser-title" data-i18n="chooser_title">أهلًا بك في TalentLink</h2>
+      <p class="muted" data-i18n="chooser_text">كيف ستستخدم الموقع؟</p>
+      <div class="chooser-options">
+        <button type="button" class="chooser-option" data-role="trainee">
+          <strong data-i18n="chooser_trainee">أنا متدرّب أو باحث عن عمل</strong>
+          <span data-i18n="chooser_trainee_hint">حلّل سيرتك، واحصل على خطة تعلّم، واسأل المساعد.</span>
+        </button>
+        <button type="button" class="chooser-option" data-role="company">
+          <strong data-i18n="chooser_company">أنا شركة</strong>
+          <span data-i18n="chooser_company_hint">انشر وظائف، واطّلع على المتقدمين، ورتّبهم بالذكاء الاصطناعي.</span>
+        </button>
+      </div>
+      <button type="button" id="chooser-lang" class="chooser-lang">English</button>
+    </div>
+  </div>
+
   <footer class="site-footer">
-    <p data-i18n="footer_text">CV Gap — مشروع تحليل فجوات المهارات</p>
+    <p data-i18n="footer_text">TalentLink — مشروع تحليل فجوات المهارات</p>
+    <!-- Data credits required by the data providers (kept in English, as they ask). -->
+    <p class="credits" dir="ltr">
+      Job skills and their market demand: this site incorporates information from
+      <a href="https://services.onetcenter.org/" target="_blank" rel="noopener">O*NET Web Services</a>
+      by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA).
+      O*NET&reg; is a trademark of USDOL/ETA.
+      This service uses the
+      <a href="https://esco.ec.europa.eu/" target="_blank" rel="noopener">ESCO classification</a>
+      of the European Commission.
+    </p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-  <script src="/static/app.js"></script>
+  <!-- integrity: the browser refuses the file if the CDN copy is ever changed -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
+  <script src="/static/app.js?v=16"></script>
 </body>
 </html>

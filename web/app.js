@@ -1,9 +1,21 @@
 // ================= Translations =================
 const TEXTS = {
   ar: {
+    role_trainee: "متدرّب ⇄",
+    role_company: "شركة ⇄",
+    role_switch_hint: "تغيير نوع الاستخدام (متدرّب / شركة)",
+    chooser_title: "أهلًا بك في TalentLink",
+    chooser_text: "كيف ستستخدم الموقع؟",
+    chooser_trainee: "أنا متدرّب أو باحث عن عمل",
+    chooser_trainee_hint: "حلّل سيرتك، واحصل على خطة تعلّم، واسأل المساعد.",
+    chooser_company: "أنا شركة",
+    chooser_company_hint: "انشر وظائف، واطّلع على المتقدمين، ورتّبهم بالذكاء الاصطناعي.",
     nav_how: "كيف يعمل",
     nav_analyze: "حلّل سيرتك",
-    nav_assistant: "المساعد",
+    nav_assistant: "اسأل المساعد",
+    nav_coaching: "التوجيه المهني",
+    nav_jobs: "إعلانات الوظائف",
+    nav_company: "لوحة الشركات",
     hero_title: "اكتشف ما ينقصك للوصول إلى وظيفة أحلامك",
     hero_text: "ارفع سيرتك الذاتية، واختر الوظيفة التي تستهدفها، واحصل على تقرير واضح بالمهارات الناقصة وخطة للتعلّم.",
     hero_cta: "ابدأ التحليل",
@@ -45,7 +57,7 @@ const TEXTS = {
     assistant_title: "اسأل المساعد",
     assistant_text: "اسأل عن الدورات أو المهارات أو خطة التعلّم، وسيجيبك المساعد استنادًا إلى مصادر موثوقة.",
     ask_button: "اسأل",
-    footer_text: "CV Gap — مشروع تحليل فجوات المهارات",
+    footer_text: "TalentLink — مشروع تحليل فجوات المهارات",
     question_placeholder: "مثال: ما الذي يجب أن أتعلّمه أولًا لهذه الوظيفة؟",
     file_selected: "الملف المختار: {name}",
     roles_failed: "تعذّر تحميل الوظائف. تأكّد من تشغيل الخادم ثم أعد تحميل الصفحة.",
@@ -74,7 +86,17 @@ const TEXTS = {
     type_project: "مشروع",
     type_certification: "شهادة",
     type_workshop: "ورشة عمل",
+    type_program: "برنامج تدريبي",
+    type_tutorial: "دليل تعليمي",
+    badge_free: "مجاني",
+    badge_egypt: "🇪🇬 مصر",
     roadmap_title: "خطة التعلّم المقترحة",
+    plan_loading: "جارٍ تخصيص خطتك حسب سيرتك...",
+    plan_personal: "خطة مخصّصة لك بناءً على تحليل سيرتك.",
+    action_continue_course: "أكمل دورتك",
+    action_course: "دورة",
+    action_certification: "شهادة",
+    action_project: "مشروع عملي",
     week: "الأسبوع",
     no_roadmap: "تعذّر إنشاء خطة تعلّم.",
     empty_question: "اكتب سؤالك أولًا.",
@@ -82,11 +104,24 @@ const TEXTS = {
     ask_failed: "تعذّر الحصول على إجابة: {reason}",
     ask_timeout: "استغرق المساعد وقتًا أطول من المتوقع. حاول مرة أخرى.",
     sources_title: "المصادر",
+    from_web: "من الإنترنت – تحقّق من المصدر",
   },
   en: {
+    role_trainee: "Trainee ⇄",
+    role_company: "Company ⇄",
+    role_switch_hint: "Change how you use the site (trainee / company)",
+    chooser_title: "Welcome to TalentLink",
+    chooser_text: "How will you use TalentLink?",
+    chooser_trainee: "I'm a trainee or job seeker",
+    chooser_trainee_hint: "Analyse your CV, get a learning plan and ask the assistant.",
+    chooser_company: "I'm a company",
+    chooser_company_hint: "Post jobs, see applicants and rank them with AI.",
     nav_how: "How it works",
     nav_analyze: "Analyze your CV",
-    nav_assistant: "Assistant",
+    nav_assistant: "Ask the assistant",
+    nav_coaching: "Career Coaching",
+    nav_jobs: "Job Ads",
+    nav_company: "Company dashboard",
     hero_title: "Find out what you're missing to land your target job",
     hero_text: "Upload your CV, choose the role you're aiming for, and get a clear report of your skill gaps with a learning plan.",
     hero_cta: "Start analysis",
@@ -128,7 +163,7 @@ const TEXTS = {
     assistant_title: "Ask the assistant",
     assistant_text: "Ask about courses, skills, or a learning plan, and get answers grounded in trusted sources.",
     ask_button: "Ask",
-    footer_text: "CV Gap — Skill gap analysis project",
+    footer_text: "TalentLink — Skill gap analysis project",
     question_placeholder: "For example: What should I learn first for this role?",
     file_selected: "Selected file: {name}",
     roles_failed: "Couldn't load the roles. Make sure the server is running and refresh the page.",
@@ -157,7 +192,17 @@ const TEXTS = {
     type_project: "Project",
     type_certification: "Certification",
     type_workshop: "Workshop",
+    type_program: "Programme",
+    type_tutorial: "Tutorial",
+    badge_free: "Free",
+    badge_egypt: "🇪🇬 Egypt",
     roadmap_title: "Suggested learning plan",
+    plan_loading: "Personalising your plan from your CV...",
+    plan_personal: "A plan personalised from your CV analysis.",
+    action_continue_course: "Continue your course",
+    action_course: "Course",
+    action_certification: "Certification",
+    action_project: "Hands-on project",
     week: "Week",
     no_roadmap: "No learning plan could be generated.",
     empty_question: "Type your question first.",
@@ -165,6 +210,7 @@ const TEXTS = {
     ask_failed: "Couldn't get an answer: {reason}",
     ask_timeout: "The assistant took too long. Try again.",
     sources_title: "Sources",
+    from_web: "from the web – check the source",
   },
 };
 
@@ -194,6 +240,7 @@ function applyLanguage() {
   });
 
   document.getElementById("lang-toggle").textContent = t("switch_to");
+  if (typeof applyRole === "function") applyRole();
   document.getElementById("question").placeholder = t("question_placeholder");
   updateFileLabel();
   if (lastReport) renderResults(lastReport);
@@ -328,6 +375,7 @@ analyzeForm.addEventListener("submit", async (event) => {
     setStatus(analyzeStatus, "");
     renderResults(data);
     document.getElementById("results").scrollIntoView({ behavior: "smooth" });
+    loadPersonalPlan(data.request_id);
   } catch (error) {
     setStatus(analyzeStatus, t("connection_failed"), true);
   } finally {
@@ -394,25 +442,20 @@ function renderResults(report) {
       return `
         <div class="card rec-card">
           <span class="badge badge-type">${t("type_" + item.item_type)}</span>
+          ${item.cost && /^\s*free\b/i.test(item.cost) ? `<span class="badge badge-free">${t("badge_free")}</span>` : ""}
+          ${item.region === "Egypt" ? `<span class="badge badge-egypt">${t("badge_egypt")}</span>` : ""}
           <h4><a href="${safeUrl(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a></h4>
           <p class="muted">${escapeHtml(item.provider)}</p>
           ${related.length ? `<p>${t("helps_with", { skills: escapeHtml(related.join(", ")) })}</p>` : ""}
           <p class="muted">${t("duration_level", {
             duration: escapeHtml(item.duration || t("not_specified")),
-            level: escapeHtml(item.level || t("all_levels")),
+            level: escapeHtml(!item.level || item.level === "all" ? t("all_levels") : item.level),
           })}</p>
         </div>`;
     })
     .join("");
 
-  // Roadmap as a numbered list.
-  const roadmap = (report.roadmap || [])
-    .map((item) => `
-      <li>
-        <span class="phase">${escapeHtml(item.phase.replace("Week", t("week")))}</span>
-        <strong>${escapeHtml(item.skill_name)}</strong> — ${escapeHtml(item.recommendation.title)}
-      </li>`)
-    .join("");
+  const roadmap = roadmapItems(report.roadmap);
 
   document.getElementById("results-content").innerHTML = `
     <div class="card summary">
@@ -433,41 +476,73 @@ function renderResults(report) {
     ${recs ? `<div class="rec-grid">${recs}</div>` : `<p class="muted">${t("no_recs")}</p>`}
 
     <h3 class="sub-title">${t("roadmap_title")}</h3>
-    ${roadmap ? `<ol class="card roadmap">${roadmap}</ol>` : `<p class="muted">${t("no_roadmap")}</p>`}
+    <div id="roadmap-box">
+      ${roadmap ? `<ol class="card roadmap">${roadmap}</ol>` : `<p class="muted">${t("no_roadmap")}</p>`}
+    </div>
+    <p id="plan-status" class="status" aria-live="polite"></p>
   `;
 
   document.getElementById("results").hidden = false;
 }
+// ================= Learning plan =================
+// One <li> per plan step. Agent steps also show their reason and type.
+function roadmapItems(items) {
+  return (items || [])
+    .map((item) => {
+      const rec = item.recommendation || {};
+      const title = rec.url
+        ? `<a href="${safeUrl(rec.url)}" target="_blank" rel="noopener">${escapeHtml(rec.title)}</a>`
+        : escapeHtml(rec.title);
+      const action = item.action ? `<span class="badge badge-type">${t("action_" + item.action)}</span> ` : "";
+      const reason = item.action && item.reason ? `<p class="muted plan-reason" dir="auto">${escapeHtml(item.reason)}</p>` : "";
+      return `
+      <li>
+        <span class="phase">${escapeHtml(item.phase.replace("Week", t("week")))}</span>
+        <strong>${escapeHtml(item.skill_name)}</strong> — ${action}${title}
+        ${reason}
+      </li>`;
+    })
+    .join("");
+}
+
+// Ask the plan agent for a personal plan; keep the current plan if it can't make one.
+async function loadPersonalPlan(analysisId) {
+  const status = document.getElementById("plan-status");
+  if (!analysisId || !status) return;
+  setStatus(status, t("plan_loading"));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120000);
+  try {
+    const response = await fetch("/plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ analysis_id: analysisId, lang: currentLang === "ar" ? "ar" : "en" }),
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!lastReport || lastReport.request_id !== analysisId) return;   // a newer analysis started
+    if (response.ok && data.source === "agent" && data.roadmap && data.roadmap.length) {
+      lastReport.roadmap = data.roadmap;
+      document.getElementById("roadmap-box").innerHTML =
+        `<ol class="card roadmap">${roadmapItems(data.roadmap)}</ol>`;
+      setStatus(status, t("plan_personal"));
+    } else {
+      setStatus(status, "");
+    }
+  } catch (error) {
+    setStatus(status, "");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ================= Assistant =================
 let lastAnswer = null;
+// One conversation per page visit; the server keeps its history under this id.
+const conversationId = crypto.randomUUID();
 const assistantForm = document.getElementById("assistant-form");
 const assistantStatus = document.getElementById("assistant-status");
 const answerBox = document.getElementById("answer");
-
-// Extra information sent with the question so the answer is personal.
-function buildContext() {
-  const parts = [];
-  if (lastReport) {
-    const gaps = (lastReport.gaps || [])
-      .filter((g) => g.status !== "matched")
-      .sort((a, b) => b.weight - a.weight);
-    parts.push(`Candidate target role: ${lastReport.role_title}.`);
-    parts.push(`Match score: ${Math.round(lastReport.match_score)}%.`);
-    if (gaps.length) {
-      parts.push("Skill gaps: " + gaps.map((g) => `${g.skill_name} (${g.status})`).join(", ") + ".");
-    }
-    const recs = (lastReport.recommendations || [])
-      .slice(0, 6)
-      .map((r) => `${r.title} (${r.provider}, ${r.url})`);
-    if (recs.length) {
-      parts.push("Catalog recommendations: " + recs.join("; ") + ".");
-    }
-  }
-  if (currentLang === "ar") {
-    parts.push("Write the answer in Modern Standard Arabic (فصحى). Keep course names, certifications and technical terms in English. Write citations exactly like [S1].");
-  }
-  return parts.join("\n").slice(0, 5800);
-}
 
 assistantForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -490,7 +565,14 @@ assistantForm.addEventListener("submit", async (event) => {
     const response = await fetch("/rag/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, context: buildContext(), top_k: 4 }),
+      // The server reads the analysis by its id; the browser does not send a summary.
+      body: JSON.stringify({
+        question,
+        analysis_id: lastReport ? lastReport.request_id : null,
+        conversation_id: conversationId,
+        lang: currentLang === "ar" ? "ar" : "en",
+        top_k: 4,
+      }),
       signal: controller.signal,
     });
     const data = await response.json().catch(() => ({}));
@@ -530,15 +612,25 @@ function renderAnswer(data) {
 
   // Group the citations by file, so each file is listed once with all its numbers (S1, S2 ...).
   const groups = new Map();
+  const links = new Map();      // source -> first link (agent answers give one)
+  const fromWeb = new Set();
   for (const c of data.citations || []) {
     if (!groups.has(c.source)) groups.set(c.source, []);
     groups.get(c.source).push(c.id);
+    if (c.url && !links.has(c.source)) links.set(c.source, c.url);
+    if (c.origin === "web") fromWeb.add(c.source);
   }
   const knownIds = new Set((data.citations || []).map((c) => c.id));
 
   const sources = [...groups.entries()].map(([source, ids]) => {
     const badges = ids.map((id) => `<span class="badge badge-type">${escapeHtml(id)}</span>`).join(" ");
-    return `<li class="source-item" data-ids="${escapeHtml(ids.join(" "))}">${badges} ${escapeHtml(sourceLabel(source))}</li>`;
+    const label = escapeHtml(sourceLabel(source));
+    const url = links.get(source);
+    const name = url
+      ? `<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : label;
+    const web = fromWeb.has(source) ? ` <span class="badge badge-web">${t("from_web")}</span>` : "";
+    return `<li class="source-item" data-ids="${escapeHtml(ids.join(" "))}">${badges} ${name}${web}</li>`;
   });
 
   answerBox.innerHTML = `
@@ -600,3 +692,57 @@ function highlightSource(id) {
 // ================= Start =================
 applyLanguage();
 loadRoles();
+
+// ================= Trainee / company view =================
+// The menu shows what each kind of user needs; the header button changes the choice.
+function applyRole() {
+  let role = null;
+  try { role = localStorage.getItem("role"); } catch (e) {}
+  const hide = {
+    trainee: ['a[href="/company"]'],
+    company: ['a[href="/#how"]', 'a[href="#how"]', 'a[href="/#assistant"]', 'a[href="#assistant"]',
+              'a[href="/jobs"]', 'a[href="/company"]'],    // one screen: no menu needed
+  }[role] || [];
+  document.querySelectorAll(".nav a").forEach((a) => { a.hidden = false; });
+  hide.forEach((selector) => document.querySelectorAll(".nav " + selector).forEach((a) => { a.hidden = true; }));
+  const button = document.getElementById("role-switch");
+  if (!button) return;
+  button.hidden = !role;
+  button.textContent = role ? t(role === "company" ? "role_company" : "role_trainee") : "";
+  button.title = t("role_switch_hint");
+}
+
+const roleSwitch = document.getElementById("role-switch");
+if (roleSwitch) roleSwitch.addEventListener("click", () => {
+  try { localStorage.removeItem("role"); } catch (e) {}
+  window.location.href = "/";          // the home page asks again
+});
+
+applyRole();
+
+// ================= First visit: trainee or company =================
+(function roleChooser() {
+  const chooser = document.getElementById("role-chooser");
+  if (!chooser) return;
+  let role = null;
+  try { role = localStorage.getItem("role"); } catch (e) {}
+  if (role) return;
+  const langButton = document.getElementById("chooser-lang");
+  const syncLang = () => { langButton.textContent = t("switch_to"); };
+  syncLang();
+  chooser.hidden = false;
+  chooser.querySelector(".chooser-option").focus();
+  langButton.addEventListener("click", () => {
+    document.getElementById("lang-toggle").click();
+    syncLang();
+  });
+  chooser.querySelectorAll(".chooser-option").forEach((button) => button.addEventListener("click", () => {
+    try { localStorage.setItem("role", button.dataset.role); } catch (e) {}
+    if (button.dataset.role === "company") {
+      window.location.href = "/company";
+    } else {
+      chooser.hidden = true;
+      applyRole();
+    }
+  }));
+})();
