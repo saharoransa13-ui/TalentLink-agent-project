@@ -34,3 +34,7 @@ data/logs/
 # Word documents (kept on your computer only)
 *.docx
 ~$*
+# Made by update_roles.bat (temporary files and backups of the old roles.json)
+data/roles_candidate.json
+data/role_sources/roles_diff.md
+data/roles_history/

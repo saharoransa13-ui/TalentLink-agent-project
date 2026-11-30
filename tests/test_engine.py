@@ -83,17 +83,6 @@ def test_semantic_match_is_partial_not_full_credit():
     assert "Semantic evidence" in gaps[0].evidence[0]
 
 
-def test_live_discovery_reports_missing_credentials(monkeypatch):
-    from backend.live_sources import search_jobs, search_courses
-    monkeypatch.delenv("ADZUNA_APP_ID", raising=False)
-    monkeypatch.delenv("ADZUNA_APP_KEY", raising=False)
-    monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
-    jobs = search_jobs("systems administrator")
-    courses = search_courses("windows server")
-    assert jobs["configured"] is False and jobs["items"] == []
-    assert courses["configured"] is False and courses["items"] == []
-
-
 def test_smart_extractor_uses_rules_when_llm_not_configured(monkeypatch):
     from backend.llm_extractor import extract_candidate_profile_smart
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)

@@ -13,7 +13,6 @@ import time
 import uuid
 import os
 from collections import OrderedDict
-import requests
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException, Request, Response
@@ -22,7 +21,6 @@ from backend.cv_parser import CVUploadError, extract_text
 from backend.llm_extractor import extract_candidate_profile_smart
 from backend.embedding_matcher import semantic_skill_evidence
 from backend.certifications import course_matches as find_course_matches, record_unknown
-from backend.live_sources import search_jobs, search_courses
 from backend.skill_engine import calculate_gaps
 from backend.recommender import recommend, aliases_by_skill_from_role
 from backend.schemas import JobProfile, GapReport, RoadmapItem
@@ -93,26 +91,6 @@ def debug_roles():
 @app.get("/roles")
 def roles():
     return [{"role_id": r.role_id, "title": r.title, "description": r.description} for r in load_roles().values()]
-
-@app.get("/discover/jobs")
-def discover_jobs(query: str, where: str = "Egypt", page: int = 1, limit: int = 10):
-    try:
-        return search_jobs(query=query, where=where, page=page, results_per_page=limit)
-    except requests.RequestException as exc:
-        raise HTTPException(status_code=502, detail=f"Job source request failed: {exc}")
-    except (ValueError, KeyError) as exc:
-        raise HTTPException(status_code=502, detail=f"Invalid job source response: {exc}")
-
-
-@app.get("/discover/courses")
-def discover_courses(query: str, limit: int = 10):
-    try:
-        return search_courses(query=query, limit=limit)
-    except requests.RequestException as exc:
-        raise HTTPException(status_code=502, detail=f"Course source request failed: {exc}")
-    except (ValueError, KeyError) as exc:
-        raise HTTPException(status_code=502, detail=f"Invalid course source response: {exc}")
-
 
 @app.post("/analyze", response_model=GapReport)
 async def analyze(file: UploadFile = File(...), role_id: str = Form(...)):
@@ -335,7 +313,8 @@ def rag_ask(request: RAGQuestion, http: Request):
                 add_to_history(request.conversation_id,
                                redact_pii(clean_text(request.question)), result["answer"])
             return {"question": request.question, "answer": result["answer"],
-                    "citations": result["citations"], "llm_status": "ok",
+                    "citations": result["citations"],
+                    "llm_status": "busy" if result["mode"] == "busy" else "ok",
                     "mode": result["mode"], "used_web": result["used_web"]}
 
     # Fallback: the old RAG answer, with the same input and output checks.
