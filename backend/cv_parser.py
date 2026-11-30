@@ -4,7 +4,14 @@ import re
 import pdfplumber
 from docx import Document
 
+from backend.agents.guard import clean_text
+
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_PDF_PAGES = 20          # a CV is never longer; protects the server from huge PDFs
+MAX_TEXT_CHARS = 60_000
+
+# The file's first bytes must match its extension (a renamed file is refused).
+SIGNATURES = {".pdf": b"%PDF-", ".docx": b"PK\x03\x04"}
 
 # The skill analysis only understands English CVs.
 ARABIC_LETTERS = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]")
@@ -37,10 +44,16 @@ def extract_text(filename: str, content: bytes) -> str:
     if len(content) > MAX_FILE_BYTES:
         raise CVUploadError("file_too_large", "File is too large. Maximum supported size is 10 MB.")
     suffix = Path(filename).suffix.lower()
+    signature = SIGNATURES.get(suffix)
+    if signature and not content.lstrip()[:len(signature)] == signature:
+        code = "pdf_unreadable" if suffix == ".pdf" else "docx_unreadable"
+        raise CVUploadError(code, f"This file is not a real {suffix} file.")
+    if suffix in {".txt", ".md"} and b"\x00" in content:
+        raise CVUploadError("bad_file_type", "This is not a text file. Upload PDF, DOCX, or TXT.")
     if suffix == ".pdf":
         try:
             with pdfplumber.open(io.BytesIO(content)) as pdf:
-                text = "\n".join(page.extract_text() or "" for page in pdf.pages)
+                text = "\n".join(page.extract_text() or "" for page in pdf.pages[:MAX_PDF_PAGES])
         except Exception:
             raise CVUploadError("pdf_unreadable", "This PDF could not be read. It may be damaged or not a real PDF file.")
     elif suffix == ".docx":
@@ -55,7 +68,8 @@ def extract_text(filename: str, content: bytes) -> str:
         text = content.decode("utf-8", errors="replace")
     else:
         raise CVUploadError("bad_file_type", "Unsupported file type. Upload PDF, DOCX, or TXT.")
-    text = text.strip()
+    # Hidden characters (zero-width, bidi overrides) are used to hide instructions for AI.
+    text = clean_text(text, MAX_TEXT_CHARS)
     if not text:
         raise CVUploadError("no_text", "No text could be extracted. If this is a scanned PDF, OCR is not included in this MVP.")
     ensure_english(text)

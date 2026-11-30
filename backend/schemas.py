@@ -40,12 +40,15 @@ class SkillGap(BaseModel):
 class Recommendation(BaseModel):
     item_id: str
     title: str
-    item_type: Literal["course", "project", "certification", "workshop"]
+    item_type: Literal["course", "project", "certification", "workshop", "program", "tutorial"]
     provider: str
     url: str
     skill_ids: List[str]
     level: str = "all"
     duration: str = ""
+    cost: str = ""
+    region: str = ""                 # "Egypt" / "Global" / "" for catalog items
+    origin: str = "catalog"          # "rag" or "catalog"
     reason: str
 
 class RoadmapItem(BaseModel):
@@ -54,6 +57,8 @@ class RoadmapItem(BaseModel):
     skill_name: str
     recommendation: Recommendation
     reason: str
+    # Set by the plan agent: continue_course / course / certification / project ("" = rule-based plan)
+    action: str = ""
 
 class GapReport(BaseModel):
     request_id: str

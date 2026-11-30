@@ -192,10 +192,28 @@ def _evidence_score(
     # The skill is only listed (for example in a skills line or a table),
     # with no sentence that shows how it was used. Give a small credit.
     return LISTED_ONLY_SCORE
+def _course_evidence(skill_id: str, skill_name: str, course_matches) -> tuple:
+    """Best (score, evidence text) from courses in the CV that teach this skill."""
+    terms = _skill_terms(skill_id, skill_name)
+    best = (0.0, "")
+    for match in course_matches or []:
+        if not any(_mentions_skill(taught, terms) for taught in match.skills):
+            continue
+        if match.score > best[0]:
+            status = "in progress" if match.line.in_progress else "finished"
+            best = (
+                match.score,
+                f"From course ({status}): {match.line.text} "
+                f"[matches: {', '.join(match.programmes[:3])}]",
+            )
+    return best
+
+
 def calculate_gaps(
     candidate: CandidateProfile,
     role: JobProfile,
     semantic_matches=None,
+    course_matches=None,
 ):
     candidate_skills = {s.skill_id: s for s in candidate.skills}
     semantic_matches = semantic_matches or {}
@@ -273,6 +291,15 @@ def calculate_gaps(
                 score = 0.0
                 status = "missing"
                 evidence = []
+
+        # A course or certificate that teaches the skill counts as training evidence.
+        course_score, course_text = _course_evidence(
+            required.skill_id, required.name, course_matches
+        )
+        if course_score > score:
+            score = course_score
+            status = "partial"
+            evidence = [course_text]
 
         weighted_total += required.weight * score
 
