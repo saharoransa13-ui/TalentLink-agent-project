@@ -20,3 +20,14 @@ uploaded_cvs/
 credentials.json
 secrets.json
 .vscode/
+data/recommendation_index.npz
+jobs.db
+# O*NET responses cache (refreshed every 3 months)
+data/role_sources/onet/
+data/role_sources/esco/
+# CV course lines not found in the knowledge base
+data/unknown_courses.json
+# Company accounts and sessions (personal data)
+data/accounts.db
+# Agent run log (no personal data)
+data/logs/
