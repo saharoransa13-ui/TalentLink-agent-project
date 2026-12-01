@@ -11,12 +11,19 @@ A line that matches several programmes equally well (for example "HCIA"
 without its track) only gives the skills that ALL of them teach, so an
 unclear line gives little or nothing instead of a guess.
 
-Lines that match nothing are counted in data/unknown_courses.json so they can
-be added to the knowledge base later. (A web search fallback is planned.)
+Step 2 (web_lookup): a line that matches nothing is searched on the web (Groq's
+browser_search, the same tool the assistant uses) to learn which skills it teaches.
+These skills count with the same scores, but the evidence says they come from the
+web and were not checked. Results are saved in data/web_courses.json, so each course
+is searched only once. At most MAX_WEB_LOOKUPS new searches per CV.
+
+Lines that still match nothing are counted in data/unknown_courses.json so they can
+be added to the knowledge base later.
 """
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -30,6 +37,10 @@ MIN_WORDS = 2          # and at least this many of its words
 MIN_MATCH = 0.5        # minimum match score (see _match_score)
 TIE_MARGIN = 0.1       # programmes this close to the best match count as equally likely
 UNKNOWN_FILE = ROOT / "data" / "unknown_courses.json"
+WEB_CACHE_FILE = ROOT / "data" / "web_courses.json"
+MAX_WEB_LOOKUPS = 3    # new web searches per CV (the rest wait for the next CV)
+MAX_WEB_SKILLS = 12
+WEB_SKILL = re.compile(r"^[a-z0-9][a-z0-9 +#./-]{0,39}$")
 
 COURSE_LINE = re.compile(
     r"\b(course|courses|certified|certification|certificate|training|diploma|"
@@ -98,6 +109,9 @@ class CourseMatch:
     line: CourseLine
     programmes: list[str] = field(default_factory=list)   # titles of the matched entries
     skills: list[str] = field(default_factory=list)       # skills taught by all of them
+    source: str = "knowledge_base"                         # or "web" (found by web search)
+    web_urls: list[str] = field(default_factory=list)
+    web_key: str = ""                                      # the name searched on the web
 
     @property
     def score(self) -> float:
@@ -208,9 +222,86 @@ def course_matches(text: str, catalog=None) -> list[CourseMatch]:
     return [match_line(line, catalog) for line in find_course_lines(text)]
 
 
+def lookup_key(text: str) -> str:
+    """Course name without dates or numbering, used as the cache key and the search query."""
+    text = re.sub(r"\[?\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\]?|\b(19|20)\d{2}\b", " ", text)
+    text = re.sub(r"\b(duration|started on|from|to|present|in progress|ongoing|finished|completed|expected)\b", " ", text, flags=re.I)
+    text = re.sub(r"[\[\]():–—|]+", " ", text)
+    return re.sub(r"\s+", " ", text).strip(" -,.").lower()[:120]
+
+
+def clean_web_skills(skills) -> list[str]:
+    """Web results are untrusted: keep only short, plain skill names."""
+    out = []
+    for s in skills if isinstance(skills, list) else []:
+        s = str(s).strip().lower()
+        if WEB_SKILL.match(s) and s not in out:
+            out.append(s)
+    return out[:MAX_WEB_SKILLS]
+
+
+def _load_cache(path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def web_lookup(matches: list[CourseMatch], search, cache_file=None,
+               max_lookups: int = MAX_WEB_LOOKUPS) -> int:
+    """Fill the skills of course lines the knowledge base did not know, from the web.
+
+    search(name) -> {"skills": [...], "sources": [{"url": ...}]}; it may raise.
+    Returns how many lines got skills from the web. Never raises.
+    """
+    from backend.agents import guard   # here, to avoid a circular import
+
+    cache_file = cache_file or WEB_CACHE_FILE
+    cache = _load_cache(cache_file)
+    todo = {}
+    for m in matches:
+        if m.programmes:
+            continue
+        key = lookup_key(guard.redact_pii(guard.clean_text(m.line.text, 300)))
+        if not words(key) or len(key) < 3 or guard.looks_like_attack(key):
+            continue
+        if key not in cache and key not in todo and len(todo) < max_lookups:
+            todo[key] = None
+        m.web_key = key
+
+    def run(key):
+        try:
+            result = search(key) or {}
+        except Exception as exc:          # daily limit, network ...: try again next time
+            print(f"Course web lookup failed: {type(exc).__name__}")
+            return key, None
+        urls = [s.get("url", "") for s in result.get("sources", []) if isinstance(s, dict)]
+        return key, {"skills": clean_web_skills(result.get("skills")),
+                     "urls": [u for u in urls if u.startswith("https://")][:3]}
+
+    if todo:
+        with ThreadPoolExecutor(max_workers=len(todo)) as pool:
+            for key, value in pool.map(run, list(todo)):
+                if value is not None:
+                    cache[key] = value     # "not found" is saved too, so it is not searched again
+        if "PYTEST_CURRENT_TEST" not in os.environ or cache_file != WEB_CACHE_FILE:
+            try:
+                cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding="utf-8")
+            except OSError:
+                pass
+
+    filled = 0
+    for m in matches:
+        found = cache.get(m.web_key)
+        if found and found.get("skills"):
+            m.skills, m.source, m.web_urls = list(found["skills"]), "web", list(found.get("urls", []))
+            filled += 1
+    return filled
+
+
 def record_unknown(matches: list[CourseMatch]) -> None:
     """Count course lines that matched no programme, to add them to the knowledge base."""
-    unknown = [m.line.text for m in matches if not m.programmes]
+    unknown = [m.line.text for m in matches if not m.programmes and m.source != "web"]
     if not unknown or "PYTEST_CURRENT_TEST" in os.environ:   # tests must not fill the log
         return
     try:

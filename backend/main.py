@@ -18,9 +18,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, File, Form, UploadFile, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from backend.cv_parser import CVUploadError, extract_text
-from backend.llm_extractor import extract_candidate_profile_smart
+from backend.llm_extractor import extract_candidate_profile_smart, llm_is_configured
 from backend.embedding_matcher import semantic_skill_evidence
-from backend.certifications import course_matches as find_course_matches, record_unknown
+from backend.certifications import course_matches as find_course_matches, record_unknown, web_lookup
 from backend.skill_engine import calculate_gaps
 from backend.recommender import recommend, aliases_by_skill_from_role
 from backend.schemas import JobProfile, GapReport, RoadmapItem
@@ -32,7 +32,7 @@ from backend.rag.recommendation_index import load_or_build_index
 from backend.hr.backend import app as hr_app  # team's job ads / HR feature
 from backend.agents.assistant import REFUSED, SAFE_FALLBACK, ask as agent_ask
 from backend.agents.guard import RateLimiter, clean_text, find_leaks, looks_like_attack, redact_pii
-from backend.agents.tools import AgentContext, groq_web_search
+from backend.agents.tools import AgentContext, groq_course_lookup, groq_web_search
 from backend.agents.planner import make_plan
 from backend import accounts
 from backend.gate import AccessGate, SESSION_COOKIE, session_token
@@ -92,6 +92,10 @@ def debug_roles():
 def roles():
     return [{"role_id": r.role_id, "title": r.title, "description": r.description} for r in load_roles().values()]
 
+# Courses in a CV that the knowledge base does not know are looked up on the web.
+COURSE_WEB_LOOKUP = os.getenv("COURSE_WEB_LOOKUP", "on").lower() != "off"
+
+
 @app.post("/analyze", response_model=GapReport)
 async def analyze(file: UploadFile = File(...), role_id: str = Form(...)):
     all_roles = load_roles()
@@ -104,9 +108,12 @@ async def analyze(file: UploadFile = File(...), role_id: str = Form(...)):
     except CVUploadError as exc:
         raise HTTPException(status_code=400, detail={"code": exc.code, "message": str(exc)})
     profile, extraction_method, extraction_warning = extract_candidate_profile_smart(text, file.filename or "")
+    web_courses = 0
     semantic_matches, embedding_warning = semantic_skill_evidence(text, role)
     try:
         courses = find_course_matches(text)
+        if COURSE_WEB_LOOKUP and llm_is_configured():
+            web_courses = web_lookup(courses, groq_course_lookup)
         record_unknown(courses)
     except Exception as exc:  # never fail an analysis because of course matching
         print(f"Course matching failed: {type(exc).__name__}: {exc}")
@@ -130,6 +137,8 @@ async def analyze(file: UploadFile = File(...), role_id: str = Form(...)):
 
     if extraction_warning:
         add_warning("llm_failed", extraction_warning)
+    if web_courses:
+        add_warning("course_from_web", f"Skills of {web_courses} course(s) in the CV were found by web search and are not verified.")
     if embedding_warning:
         add_warning("semantic_unavailable", embedding_warning)
     warnings.append(f"Skill extraction method: {extraction_method}.")  # technical info, no code

@@ -201,10 +201,13 @@ def _course_evidence(skill_id: str, skill_name: str, course_matches) -> tuple:
             continue
         if match.score > best[0]:
             status = "in progress" if match.line.in_progress else "finished"
+            if getattr(match, "source", "") == "web":
+                where = "skills found by web search, not verified"
+            else:
+                where = f"matches: {', '.join(match.programmes[:3])}"
             best = (
                 match.score,
-                f"From course ({status}): {match.line.text} "
-                f"[matches: {', '.join(match.programmes[:3])}]",
+                f"From course ({status}): {match.line.text} [{where}]",
             )
     return best
 

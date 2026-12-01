@@ -18,7 +18,10 @@ FastAPI backend.
   have courses in the knowledge base.
 - **Courses and certificates in the CV count as evidence** — a course line is matched to a
   programme in the knowledge base and the skills it teaches get partial credit
-  (finished 0.5, in progress 0.25).
+  (finished 0.5, in progress 0.25). A course the knowledge base does not know is looked up
+  on the web (Groq `browser_search`, at most 3 new searches per CV, each course searched once
+  and saved in `data/web_courses.json`); its skills get the same partial credit, marked
+  "found by web search, not verified".
 - **Recommendations** — from a curated knowledge base of ~900 courses, certifications and
   programmes (DEPI, NTI, ITI, Mahara-Tech, AWS, Cisco, Microsoft, Google, Coursera...), with
   cost, region and "free" badges.
@@ -68,6 +71,7 @@ and the assistant has nothing to search.
 | `ONET_API_KEY` | only to refresh the job roles (`update_roles.bat`) |
 | `ASSISTANT_AGENT`, `PLAN_AGENT` | `off` disables an agent (the rule-based versions are used) |
 | `ASSISTANT_WEB_SEARCH` | `off` = the assistant never searches the web |
+| `COURSE_WEB_LOOKUP` | `off` = courses in a CV that the knowledge base does not know are not searched on the web |
 | `ASSISTANT_QUESTIONS_PER_MINUTE`, `PLANS_PER_MINUTE` | rate limits per user |
 | `GUARD_MODEL`, `WEB_SEARCH_MODEL` | small scope-check model / model with web search |
 | `AGENT_REASONING` | how long the agents think: `low` (default, fastest) / `medium` / `high` |
@@ -80,7 +84,7 @@ Never commit `.env`; it is in `.gitignore`.
 
 ```
 CV upload → text (PDF/DOCX/TXT checks) → skills found (rules + LLM + embeddings)
-          → course/certificate lines matched to the knowledge base
+          → course/certificate lines matched to the knowledge base (unknown ones: web search)
           → gaps vs. the chosen role (data/roles.json)  → match score
           → recommendations (knowledge-base index, catalog.json fallback)
           → rule-based plan shown at once
@@ -168,7 +172,7 @@ Downloads are cached for 3 months.
 python -m pytest -q
 ```
 
-133 tests pass (one is skipped because it needs a live connection). Agent tests use a
+141 tests pass (one is skipped because it needs a live connection). Agent tests use a
 scripted fake model, so they never call Groq. Coverage test of the
 knowledge base (slower, loads the embedding model):
 
@@ -184,7 +188,7 @@ backend/
   accounts.py, gate.py    company accounts and the access gate for /hr and admin pages
   cv_parser.py            file checks and text extraction
   extractor.py, llm_extractor.py, embedding_matcher.py   skill detection
-  certifications.py       course/certificate lines → knowledge-base programmes
+  certifications.py       course/certificate lines → knowledge-base programmes (web lookup for unknown ones)
   skill_engine.py         gap scoring
   recommender.py          recommendations and rule-based plan
   agents/                 guard.py, tools.py, assistant.py, planner.py
