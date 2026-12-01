@@ -225,3 +225,32 @@ def test_other_errors_are_not_retried():
     with pytest.raises(RuntimeError):
         a.chat_retry(chat, {}, 45, sleep=lambda s: None)
     assert len(calls) == 1
+
+
+def test_rate_limit_minutes_are_read():
+    assert a.groq_wait("Please try again in 1m2.6s.") == 62.6
+    assert a.groq_wait("Please try again in 14.5s.") == 14.5
+
+
+def test_daily_limit_raises_busy_at_once():
+    chat, calls = _failing_once("LLM HTTP 429: Rate limit reached on tokens per day (TPD): "
+                                "Limit 200000. Please try again in 7m12.3s.")
+    waits = []
+    with pytest.raises(a.LLMBusy) as caught:
+        a.chat_retry(chat, {}, 45, sleep=waits.append)
+    assert caught.value.daily and waits == [] and len(calls) == 1
+
+
+def test_busy_message_is_human():
+    exc = a.LLMBusy("x", 433, daily=True)
+    assert a.busy_message(exc, "ar") == "انتهى الحد المجاني اليومي للمساعد. حاول مرة أخرى بعد حوالي 8 دقائق."
+    assert a.busy_message(exc, "en").endswith("about 8 minutes.")
+    assert "ساعتين" in a.busy_message(a.LLMBusy("x", 7000, daily=True), "ar")
+
+
+def test_assistant_answers_at_once_when_daily_limit_is_reached():
+    def chat(payload, timeout):
+        raise RuntimeError("LLM HTTP 429: tokens per day (TPD). Please try again in 20m1s.")
+    result = a.ask("What skills does a data analyst need?", AgentContext(), chat=chat,
+                   classifier=lambda *args, **kwargs: "in_scope", lang="en")
+    assert result["mode"] == "busy" and "daily limit" in result["answer"]

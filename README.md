@@ -168,7 +168,7 @@ Downloads are cached for 3 months.
 python -m pytest -q
 ```
 
-131 tests pass (one is skipped because it needs a live connection). Agent tests use a
+133 tests pass (one is skipped because it needs a live connection). Agent tests use a
 scripted fake model, so they never call Groq. Coverage test of the
 knowledge base (slower, loads the embedding model):
 

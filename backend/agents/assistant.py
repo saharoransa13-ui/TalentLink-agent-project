@@ -70,25 +70,70 @@ def _chat(payload: dict, timeout: float) -> dict:
 RATE_LIMIT_WAIT = 20   # longest wait (seconds) when Groq's free limit is reached
 
 
+class LLMBusy(RuntimeError):
+    """Groq's free limit is reached and the wait is too long, so tell the user now."""
+
+    def __init__(self, text: str, wait: float, daily: bool):
+        super().__init__(text)
+        self.wait, self.daily = wait, daily
+
+
+def groq_wait(text: str) -> float | None:
+    """Seconds Groq asks us to wait: "try again in 14.5s" or "try again in 7m12.3s"."""
+    found = re.search(r"try again in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s", text)
+    if not found:
+        return None
+    hours, minutes, seconds = found.groups()
+    return int(hours or 0) * 3600 + int(minutes or 0) * 60 + float(seconds)
+
+
 def chat_retry(chat, payload: dict, timeout: float, sleep=time.sleep,
                max_wait: float = RATE_LIMIT_WAIT) -> dict:
     """Call the model and try once more on:
     - HTTP 400: Groq sometimes rejects a tool call the model wrote badly ("tool_use_failed").
-    - HTTP 429: the free tier's tokens-per-minute limit; wait the time Groq asks for
-      ("try again in 14.5s"), at most max_wait seconds."""
+    - HTTP 429: the free tier's limit; wait the time Groq asks for, at most max_wait seconds.
+      A longer wait (for example the daily limit) raises LLMBusy at once."""
     try:
         return chat(payload, timeout)
     except RuntimeError as exc:
         text = str(exc)
         if "HTTP 429" in text:
-            found = re.search(r"try again in ([\d.]+)s", text)
-            wait = float(found.group(1)) + 1 if found else max_wait
-            if wait > max_wait:
-                raise
+            asked = groq_wait(text)
+            wait = asked + 1 if asked is not None else max_wait
+            daily = "per day" in text.lower()
+            if wait > max_wait or (daily and asked is None):
+                raise LLMBusy(text, wait, daily) from exc
             sleep(wait)
         elif "HTTP 400" not in text:
             raise
         return chat(payload, timeout)
+
+
+def _arabic_count(n: int, one: str, two: str, few: str) -> str:
+    if n == 1:
+        return one
+    if n == 2:
+        return two
+    return f"{n} {few if 3 <= n <= 10 else one}"
+
+
+def busy_message(exc: LLMBusy, lang: str) -> str:
+    """A short message in the user's language, with the wait rounded to minutes or hours."""
+    minutes = max(1, -(-int(exc.wait) // 60))
+    hours = round(minutes / 60)
+    if lang == "ar":
+        when = (_arabic_count(hours, "ساعة", "ساعتين", "ساعات") if minutes >= 90
+                else _arabic_count(minutes, "دقيقة", "دقيقتين", "دقائق"))
+        if exc.daily:
+            return f"انتهى الحد المجاني اليومي للمساعد. حاول مرة أخرى بعد حوالي {when}."
+        return f"المساعد مشغول الآن. حاول مرة أخرى بعد حوالي {when}."
+    if minutes >= 90:
+        when = f"{hours} hour" + ("s" if hours != 1 else "")
+    else:
+        when = f"{minutes} minute" + ("s" if minutes != 1 else "")
+    if exc.daily:
+        return f"The assistant's free daily limit is used up. Try again in about {when}."
+    return f"The assistant is busy right now. Try again in about {when}."
 
 
 # ------------------------------------------------------------ scope check ----
@@ -291,6 +336,10 @@ def ask(question: str, ctx: AgentContext, chat=_chat, classifier=classify,
                           if tool_calls <= MAX_TOOL_CALLS
                           else json.dumps({"error": "Tool limit reached. Answer now."}))
                 messages.append({"role": "tool", "tool_call_id": call.get("id", ""), "content": result})
+    except LLMBusy as exc:
+        ctx.trace.append("busy:daily_limit" if exc.daily else "busy:rate_limit")
+        return {"answer": busy_message(exc, lang), "citations": [], "mode": "busy",
+                "used_web": False, "trace": ctx.trace}
     except Exception as exc:
         ctx.trace.append(f"error:{type(exc).__name__}:{str(exc)[:400]}")
         return None
