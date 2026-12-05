@@ -80,6 +80,27 @@ and the assistant has nothing to search.
 
 Never commit `.env`; it is in `.gitignore`.
 
+## Run it online with GitHub Codespaces
+
+The repository opens in a GitHub Codespace ready to run (`.devcontainer/devcontainer.json`
+installs Python 3.12, CPU-only PyTorch and `requirements.txt`). Personal GitHub accounts
+get free Codespaces hours every month; the link works only while the Codespace is running
+(it stops after about 30 minutes without use).
+
+1. On GitHub: **Settings → Codespaces → Secrets**, add `OPENAI_API_KEY` (your Groq key) and
+   `ADMIN_PASSWORD`, and give them access to this repository. Never put the key in the code.
+2. On your PC, stop the server and double-click `make_codespace_data.bat`. It packs
+   `data/knowledge_base`, `data/chroma_db` and `data/recommendation_index.npz` (not in Git)
+   into `codespace_data.zip`.
+3. On the repository page: **Code → Codespaces → Create codespace on main**, and wait for
+   the setup to finish.
+4. Drag `codespace_data.zip` into the project folder in the Codespace's file list.
+5. In the terminal: `bash start_codespace.sh`. It unpacks the zip, makes port 8000 public
+   and prints the website link (`https://<codespace>-8000.app.github.dev/`).
+
+Accounts, job ads and uploaded CVs in the Codespace are separate from your PC's. Every
+visitor uses your Groq key, so the free daily limit is shared.
+
 ## How it works
 
 ```

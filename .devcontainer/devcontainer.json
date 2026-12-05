@@ -1,0 +1,26 @@
+{
+  "name": "TalentLink",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "containerEnv": {
+    "OPENAI_BASE_URL": "https://api.groq.com/openai/v1",
+    "OPENAI_MODEL": "openai/gpt-oss-120b",
+    "COOKIE_SECURE": "on",
+    "HF_HOME": "/workspaces/.hf_cache"
+  },
+  "secrets": {
+    "OPENAI_API_KEY": { "description": "Your Groq API key (from console.groq.com)" },
+    "ADMIN_PASSWORD": { "description": "Password for the admin pages (/docs and /rag/ingest)" }
+  },
+  "postCreateCommand": "pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir -r requirements.txt",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "TalentLink website", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

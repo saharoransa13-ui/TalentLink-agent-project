@@ -39,3 +39,5 @@ data/logs/
 data/roles_candidate.json
 data/role_sources/roles_diff.md
 data/roles_history/
+# Knowledge base packed for GitHub Codespaces (make_codespace_data.bat)
+codespace_data.zip
