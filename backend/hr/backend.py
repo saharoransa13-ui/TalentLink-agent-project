@@ -3,7 +3,7 @@ import uuid
 import shutil
 from pathlib import Path
 from typing import List
-from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form, APIRouter
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import create_engine, Column, Integer, String, Text, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
@@ -70,7 +70,9 @@ class ApplicationOut(BaseModel):
 
 
 
-app = FastAPI(title="Job Board API with File Upload")
+app = APIRouter()
+
+# app = FastAPI(title="Job Board API with File Upload")
 
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 

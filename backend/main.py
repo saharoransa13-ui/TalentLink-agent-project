@@ -36,12 +36,15 @@ from backend.agents.tools import AgentContext, groq_course_lookup, groq_web_sear
 from backend.agents.planner import make_plan
 from backend import accounts
 from backend.gate import AccessGate, SESSION_COOKIE, session_token
+from hr.backend import app as hr_app
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLES_PATH = ROOT / "data" / "roles.json"
 
 app = FastAPI(title="CV Gap Analysis & Recommendation API", version="1.0.0")
+app.include_router(hr_app, prefix="/hr", tags=["HR"])
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8501", "http://127.0.0.1:8501"],
