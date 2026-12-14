@@ -387,6 +387,7 @@ if (IS_COMPANY_PAGE) document.getElementById("add-job-form").addEventListener("s
     }
     const job = await response.json();
     event.target.reset();
+    document.getElementById("job-company").value = currentCompany.name;
     setStatus(status, t("job_added"));
     selectedJobId = job.id;
     await loadJobs();

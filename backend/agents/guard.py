@@ -89,6 +89,19 @@ def redact_pii(text: str) -> str:
     return _PHONE.sub("[phone]", text)
 
 
+def redact_contacts(text: str) -> str:
+    """For CV text sent to the LLM: replace e-mails, Egyptian national IDs and phone numbers.
+    Unlike redact_pii, a number counts as a phone only with 10-15 digits, so year ranges
+    such as "2023-2024" stay (they are needed for the experience)."""
+    text = _EMAIL.sub("[email]", text)
+    text = _EG_NATIONAL_ID.sub("[id-number]", text)
+
+    def phone(match):
+        digits = sum(c.isdigit() for c in match.group(0))
+        return "[phone]" if 10 <= digits <= 15 else match.group(0)
+    return _PHONE.sub(phone, text)
+
+
 class RateLimiter:
     """Allow `limit` calls per `window` seconds for each key (for example the client IP)."""
 

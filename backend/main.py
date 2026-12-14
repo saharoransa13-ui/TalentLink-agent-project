@@ -31,7 +31,7 @@ from backend.rag.answerer import answer_question
 from backend.rag.recommendation_index import load_or_build_index
 from backend.hr.backend import app as hr_app  # team's job ads / HR feature
 from backend.agents.assistant import REFUSED, SAFE_FALLBACK, ask as agent_ask
-from backend.agents.guard import RateLimiter, clean_text, find_leaks, looks_like_attack, redact_pii
+from backend.agents.guard import RateLimiter, clean_text, find_leaks, looks_like_attack, redact_pii, redact_contacts
 from backend.agents.tools import AgentContext, groq_course_lookup, groq_web_search
 from backend.agents.planner import make_plan
 from backend import accounts
@@ -107,6 +107,7 @@ async def analyze(file: UploadFile = File(...), role_id: str = Form(...)):
         text = extract_text(file.filename or "cv.txt", content)
     except CVUploadError as exc:
         raise HTTPException(status_code=400, detail={"code": exc.code, "message": str(exc)})
+    text = redact_contacts(text)   # e-mail, phone and national ID never leave the server
     profile, extraction_method, extraction_warning = extract_candidate_profile_smart(text, file.filename or "")
     web_courses = 0
     semantic_matches, embedding_warning = semantic_skill_evidence(text, role)
